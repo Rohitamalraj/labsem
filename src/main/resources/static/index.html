@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Pet Adoption</title>
+</head>
+<body>
+    <h1>Pet Adoption</h1>
+
+    <h2>Add Pet</h2>
+    <form id="petForm">
+        <input type="text" id="name" placeholder="Name" required>
+        <input type="text" id="type" placeholder="Type (Dog, Cat...)" required>
+        <button type="submit">Add</button>
+    </form>
+
+    <h2>Available Pets</h2>
+    <ul id="petList"></ul>
+
+    <script>
+        const API = '/pets';
+
+        async function loadPets() {
+            const res = await fetch(API);
+            const pets = await res.json();
+            const list = document.getElementById('petList');
+            list.innerHTML = '';
+            pets.forEach(pet => {
+                const li = document.createElement('li');
+                li.textContent = pet.name + ' (' + pet.type + ') ';
+                const btn = document.createElement('button');
+                btn.textContent = 'Adopt';
+                btn.onclick = () => adopt(pet.id);
+                li.appendChild(btn);
+                list.appendChild(li);
+            });
+        }
+
+        async function adopt(id) {
+            await fetch(API + '/' + id, { method: 'DELETE' });
+            loadPets();
+        }
+
+        document.getElementById('petForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const pet = {
+                name: document.getElementById('name').value,
+                type: document.getElementById('type').value
+            };
+            await fetch(API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(pet)
+            });
+            document.getElementById('name').value = '';
+            document.getElementById('type').value = '';
+            loadPets();
+        };
+
+        loadPets();
+    </script>
+</body>
+</html>
+
